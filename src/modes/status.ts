@@ -59,7 +59,7 @@ async function fetchStatus(client: CastellanClient): Promise<{paused: boolean; s
 
         const msg = err instanceof Error ? err.message : String(err);
 
-        gh.error(msg, {title: 'castellan-cli: Castellan unreachable'});
+        gh.error(msg, {title: 'castellan: Castellan unreachable'});
         console.error(c.error(msg));
         return null;
 
@@ -80,7 +80,7 @@ function selectServices(services: ServiceStatus[], queries: string[]): ServiceSt
 
         const msg = err instanceof Error ? err.message : String(err);
 
-        gh.error(msg, {title: 'castellan-cli: ambiguous service'});
+        gh.error(msg, {title: 'castellan: ambiguous service'});
         console.error(c.error(msg));
         return null;
 
@@ -91,7 +91,7 @@ function selectServices(services: ServiceStatus[], queries: string[]): ServiceSt
         const known = services.map((service) => service.name).sort().join(', ') || '(none)';
         const msg = `Unknown Castellan service(s): ${resolved.missing.join(', ')}. Known: ${known}`;
 
-        gh.error(msg, {title: 'castellan-cli: service not found'});
+        gh.error(msg, {title: 'castellan: service not found'});
         console.error(c.error(msg));
         return null;
 
