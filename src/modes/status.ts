@@ -14,61 +14,17 @@ export type StatusOptions = {
 /** One-shot /v1/status dump. */
 export async function runStatus(opts: StatusOptions): Promise<number> {
 
-    let services: ServiceStatus[];
-    let paused: boolean;
+    const status = await fetchStatus(opts.client);
 
-    try {
+    if (!status) return 1;
 
-        await opts.client.health();
-        const status = await opts.client.status();
+    const services = opts.serviceQueries.length > 0
+        ? selectServices(status.services, opts.serviceQueries)
+        : status.services;
 
-        paused = status.paused;
-        services = status.services;
+    if (!services) return 1;
 
-    } catch (err) {
-
-        const msg = err instanceof Error ? err.message : String(err);
-
-        gh.error(msg, {title: 'castellan-cli: Castellan unreachable'});
-        console.error(c.error(msg));
-        return 1;
-
-    }
-
-    if (opts.serviceQueries.length > 0) {
-
-        let resolved;
-
-        try {
-
-            resolved = resolveServices(services, opts.serviceQueries);
-
-        } catch (err) {
-
-            const msg = err instanceof Error ? err.message : String(err);
-
-            gh.error(msg, {title: 'castellan-cli: ambiguous service'});
-            console.error(c.error(msg));
-            return 1;
-
-        }
-
-        if (resolved.missing.length > 0) {
-
-            const known = services.map((service) => service.name).sort().join(', ') || '(none)';
-            const msg = `Unknown Castellan service(s): ${resolved.missing.join(', ')}. Known: ${known}`;
-
-            gh.error(msg, {title: 'castellan-cli: service not found'});
-            console.error(c.error(msg));
-            return 1;
-
-        }
-
-        services = resolved.resolved;
-
-    }
-
-    if (paused) {
+    if (status.paused) {
 
         console.log(`${TAG} ${c.warning('Castellan polling is paused')}`);
 
@@ -83,27 +39,85 @@ export async function runStatus(opts: StatusOptions): Promise<number> {
 
     console.log(`${c.primary('==>')} Castellan status (${services.length})`);
 
-    for (const service of services) {
+    for (const service of services) printService(service);
 
-        const desired =
-            service.desiredDigest && service.desiredDigest !== service.currentDigest
-                ? ` ${c.muted('→')} ${c.dim(shortDigest(service.desiredDigest))}`
-                : '';
+    return 0;
 
-        console.log(
-            `${TAG} ${c.fg(service.name)} ${colorServiceState(service.state)} `
-            + `${c.muted(`${service.repository}:${service.tag}`)} `
-            + `${c.dim(shortDigest(service.currentDigest))}${desired}`,
-        );
+}
 
-        if (service.lastError) {
+/** Castellan's status, or null after reporting that it is unreachable. */
+async function fetchStatus(client: CastellanClient): Promise<{paused: boolean; services: ServiceStatus[]} | null> {
 
-            console.log(`  ${c.error(service.lastError)}`);
+    try {
 
-        }
+        await client.health();
+        const status = await client.status();
+
+        return {paused: status.paused, services: status.services};
+
+    } catch (err) {
+
+        const msg = err instanceof Error ? err.message : String(err);
+
+        gh.error(msg, {title: 'castellan-cli: Castellan unreachable'});
+        console.error(c.error(msg));
+        return null;
 
     }
 
-    return 0;
+}
+
+/** The services the queries name, or null after reporting an ambiguous or unknown query. */
+function selectServices(services: ServiceStatus[], queries: string[]): ServiceStatus[] | null {
+
+    let resolved;
+
+    try {
+
+        resolved = resolveServices(services, queries);
+
+    } catch (err) {
+
+        const msg = err instanceof Error ? err.message : String(err);
+
+        gh.error(msg, {title: 'castellan-cli: ambiguous service'});
+        console.error(c.error(msg));
+        return null;
+
+    }
+
+    if (resolved.missing.length > 0) {
+
+        const known = services.map((service) => service.name).sort().join(', ') || '(none)';
+        const msg = `Unknown Castellan service(s): ${resolved.missing.join(', ')}. Known: ${known}`;
+
+        gh.error(msg, {title: 'castellan-cli: service not found'});
+        console.error(c.error(msg));
+        return null;
+
+    }
+
+    return resolved.resolved;
+
+}
+
+function printService(service: ServiceStatus): void {
+
+    const desired =
+        service.desiredDigest && service.desiredDigest !== service.currentDigest
+            ? ` ${c.muted('→')} ${c.dim(shortDigest(service.desiredDigest))}`
+            : '';
+
+    console.log(
+        `${TAG} ${c.fg(service.name)} ${colorServiceState(service.state)} `
+        + `${c.muted(`${service.repository}:${service.tag}`)} `
+        + `${c.dim(shortDigest(service.currentDigest))}${desired}`,
+    );
+
+    if (service.lastError) {
+
+        console.log(`  ${c.error(service.lastError)}`);
+
+    }
 
 }

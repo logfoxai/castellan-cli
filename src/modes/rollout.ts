@@ -131,6 +131,28 @@ export function evaluateRollout(
     const byName = new Map(services.map((service) => [service.name, service]));
 
     // Failures first — an active sibling must not mask a failed watched service.
+    const failure = firstFailure(state, byName);
+
+    if (failure) return failure;
+
+    for (const watch of Object.values(state.services)) {
+
+        const service = byName.get(watch.name);
+
+        if (!service) continue;
+
+        const unsettled = unsettledOutcome(watch, service);
+
+        if (unsettled) return unsettled;
+
+    }
+
+    return {kind: 'success'};
+
+}
+
+function firstFailure(state: RolloutWatchState, byName: Map<string, ServiceStatus>): RolloutOutcome | null {
+
     for (const watch of Object.values(state.services)) {
 
         const service = byName.get(watch.name);
@@ -151,65 +173,70 @@ export function evaluateRollout(
 
     }
 
-    for (const watch of Object.values(state.services)) {
+    return null;
 
-        const service = byName.get(watch.name);
+}
 
-        if (!service) continue;
+/** Pending or failure while a watched service has not settled on a new digest; null once it has. */
+function unsettledOutcome(watch: ServiceWatch, service: ServiceStatus): RolloutOutcome | null {
 
-        if (ACTIVE_STATES.has(service.state)) {
+    if (ACTIVE_STATES.has(service.state)) {
 
-            return {kind: 'pending'};
-
-        }
-
-        if (service.state !== 'stable' && service.state !== 'idle') {
-
-            return {kind: 'pending'};
-
-        }
-
-        if (!watch.sawDeployActivity) {
-
-            return {kind: 'pending'};
-
-        }
-
-        const digestAdvanced =
-            watch.baselineDigest !== null
-            && service.currentDigest !== null
-            && service.currentDigest !== watch.baselineDigest;
-
-        if (watch.sawRollback && !digestAdvanced) {
-
-            return {
-                kind: 'failure',
-                reason: `${watch.name}: rolled back to previous digest`,
-            };
-
-        }
-
-        if (!digestAdvanced) {
-
-            // Checked registry but no new digest landed (or still on baseline).
-            // Treat as pending until timeout — caller decides.
-            return {kind: 'pending'};
-
-        }
-
-        if (
-            service.desiredDigest !== null
-            && service.currentDigest !== null
-            && service.desiredDigest !== service.currentDigest
-        ) {
-
-            return {kind: 'pending'};
-
-        }
+        return {kind: 'pending'};
 
     }
 
-    return {kind: 'success'};
+    if (service.state !== 'stable' && service.state !== 'idle') {
+
+        return {kind: 'pending'};
+
+    }
+
+    if (!watch.sawDeployActivity) {
+
+        return {kind: 'pending'};
+
+    }
+
+    const digestAdvanced =
+        watch.baselineDigest !== null
+        && service.currentDigest !== null
+        && service.currentDigest !== watch.baselineDigest;
+
+    if (watch.sawRollback && !digestAdvanced) {
+
+        return {
+            kind: 'failure',
+            reason: `${watch.name}: rolled back to previous digest`,
+        };
+
+    }
+
+    if (!digestAdvanced) {
+
+        // Checked registry but no new digest landed (or still on baseline).
+        // Treat as pending until timeout — caller decides.
+        return {kind: 'pending'};
+
+    }
+
+    return desiredDigestPending(service);
+
+}
+
+function desiredDigestPending(service: ServiceStatus): RolloutOutcome | null {
+
+    if (
+        service.desiredDigest !== null
+        && service.currentDigest !== null
+        && service.desiredDigest !== service.currentDigest
+    ) {
+
+        return {kind: 'pending'};
+
+    }
+
+    return null;
 
 }
 
