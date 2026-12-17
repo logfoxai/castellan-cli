@@ -1,5 +1,5 @@
 {
-  "name": "castellan-cli",
+  "name": "castellan",
   "version": "0.0.0-autorel",
   "description": "Official CLI for Castellan — trigger rollouts and watch them settle.",
   "keywords": [
