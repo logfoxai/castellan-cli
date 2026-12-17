@@ -22,7 +22,7 @@
 
 # Get started
 
-[**Castellan CLI**](https://www.npmjs.com/package/castellan-cli) is the command-line companion to [Castellan](https://github.com/logfoxai/castellan) — the compose deploy controller with health checks, rollback, and a dashboard.
+[**Castellan CLI**](https://www.npmjs.com/package/castellan) is the command-line companion to [Castellan](https://github.com/logfoxai/castellan) — the compose deploy controller with health checks, rollback, and a dashboard.
 
 Use the **dashboard** for day-to-day ops. Use this CLI in **automation** (GitHub Actions, scripts) when you need a hard gate after pushing a new image digest.
 
@@ -54,7 +54,7 @@ Castellan’s own health wait (`CASTELLAN_ROLLBACK_HEALTH_TIMEOUT_MS`, default 2
 ## Install
 
 ```bash
-npm install -g castellan-cli
+npm install -g castellan
 ```
 
 From a local checkout:
@@ -156,8 +156,8 @@ Releases use [npm trusted publishing](https://docs.npmjs.com/trusted-publishers)
 
 npm cannot create a **new** package name via OIDC alone. Bootstrap once as the npm owner:
 
-1. `npm login` and publish an initial version (or a `0.0.0` stub) so `castellan-cli` exists on the registry.
-2. On [npm package access](https://www.npmjs.com/package/castellan-cli/access), add a Trusted Publisher:
+1. `npm login` and publish an initial version (or a `0.0.0` stub) so `castellan` exists on the registry.
+2. On [npm package access](https://www.npmjs.com/package/castellan/access), add a Trusted Publisher:
    - Organization / user: `logfoxai`
    - Repository: `castellan-cli`
    - Workflow: `release.yml`
