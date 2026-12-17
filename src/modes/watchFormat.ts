@@ -51,19 +51,19 @@ export function stateEmoji(state: ServiceState): string {
 
     switch (state) {
 
-        case 'stable':
-        case 'idle':
-            return '✓';
-        case 'checking':
-            return '🔎';
-        case 'updating':
-            return '🚀';
-        case 'rollback':
-            return '↩️';
-        case 'failed':
-            return '❌';
-        default:
-            return '·';
+    case 'stable':
+    case 'idle':
+        return '✓';
+    case 'checking':
+        return '🔎';
+    case 'updating':
+        return '🚀';
+    case 'rollback':
+        return '↩️';
+    case 'failed':
+        return '❌';
+    default:
+        return '·';
 
     }
 
@@ -74,16 +74,16 @@ export function eventEmoji(type: DeploymentEventType): string {
 
     switch (type) {
 
-        case 'deploy':
-            return '📥';
-        case 'check':
-            return '🔎';
-        case 'rollback':
-            return '↩️';
-        case 'failure':
-            return '❌';
-        default:
-            return '·';
+    case 'deploy':
+        return '📥';
+    case 'check':
+        return '🔎';
+    case 'rollback':
+        return '↩️';
+    case 'failure':
+        return '❌';
+    default:
+        return '·';
 
     }
 

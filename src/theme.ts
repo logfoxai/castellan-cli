@@ -58,14 +58,14 @@ export function pill(
 
     switch (kind) {
 
-        case 'success': return bgRgb(palette.success)(black(pad));
-        case 'warning': return bgRgb(palette.warning)(black(pad));
-        case 'error': return bgRgb(palette.error)(black(pad));
-        case 'primary': return bgRgb(palette.primary)(black(pad));
-        case 'pending': return bgRgb(palette.pending)(black(pad));
-        case 'rolling': return bgRgb(palette.rolling)(black(pad));
-        case 'info':
-        default: return bgRgb(palette.info)(black(pad));
+    case 'success': return bgRgb(palette.success)(black(pad));
+    case 'warning': return bgRgb(palette.warning)(black(pad));
+    case 'error': return bgRgb(palette.error)(black(pad));
+    case 'primary': return bgRgb(palette.primary)(black(pad));
+    case 'pending': return bgRgb(palette.pending)(black(pad));
+    case 'rolling': return bgRgb(palette.rolling)(black(pad));
+    case 'info':
+    default: return bgRgb(palette.info)(black(pad));
 
     }
 
@@ -75,19 +75,19 @@ export function colorServiceState(state: ServiceState): string {
 
     switch (state) {
 
-        case 'stable':
-        case 'idle':
-            return pill(state.toUpperCase(), 'success');
-        case 'checking':
-            return pill('CHECKING', 'pending');
-        case 'updating':
-            return pill(state.toUpperCase(), 'rolling');
-        case 'rollback':
-            return pill('ROLLBACK', 'warning');
-        case 'failed':
-            return pill('FAILED', 'error');
-        default:
-            return pill(String(state).toUpperCase(), 'warning');
+    case 'stable':
+    case 'idle':
+        return pill(state.toUpperCase(), 'success');
+    case 'checking':
+        return pill('CHECKING', 'pending');
+    case 'updating':
+        return pill(state.toUpperCase(), 'rolling');
+    case 'rollback':
+        return pill('ROLLBACK', 'warning');
+    case 'failed':
+        return pill('FAILED', 'error');
+    default:
+        return pill(String(state).toUpperCase(), 'warning');
 
     }
 
@@ -97,16 +97,16 @@ export function colorEventType(type: DeploymentEventType): string {
 
     switch (type) {
 
-        case 'deploy':
-            return pill('DEPLOY', 'rolling');
-        case 'check':
-            return pill('CHECK', 'info');
-        case 'rollback':
-            return pill('ROLLBACK', 'warning');
-        case 'failure':
-            return pill('FAILURE', 'error');
-        default:
-            return pill(String(type).toUpperCase(), 'info');
+    case 'deploy':
+        return pill('DEPLOY', 'rolling');
+    case 'check':
+        return pill('CHECK', 'info');
+    case 'rollback':
+        return pill('ROLLBACK', 'warning');
+    case 'failure':
+        return pill('FAILURE', 'error');
+    default:
+        return pill(String(type).toUpperCase(), 'info');
 
     }
 

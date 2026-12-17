@@ -24,6 +24,12 @@ function service(partial: Partial<ServiceStatus> & Pick<ServiceStatus, 'name' | 
 
 }
 
+function worker(partial: Partial<ServiceStatus> & Pick<ServiceStatus, 'state'>): ServiceStatus {
+
+    return service({name: 'worker', repository: 'worker', ...partial});
+
+}
+
 test('evaluateRollout stays pending until deploy activity', (assert) => {
 
     const services = [service({name: 'api', state: 'stable'})];
@@ -132,29 +138,18 @@ test('evaluateRollout fails immediately when a sibling is still active', (assert
     // Put the still-active service first so Object.values hits ACTIVE before
     // failed — the old single-pass evaluator returned pending and timed out.
     const baseline = [
-        service({name: 'worker', state: 'stable', repository: 'worker'}),
+        worker({state: 'stable'}),
         service({name: 'api', state: 'stable'}),
     ];
     let state = initialWatchState(baseline);
 
     state = noteStatus(state, [
-        service({
-            name: 'worker',
-            state: 'updating',
-            repository: 'worker',
-            desiredDigest: 'sha256:new',
-        }),
+        worker({state: 'updating', desiredDigest: 'sha256:new'}),
         service({name: 'api', state: 'updating', desiredDigest: 'sha256:new'}),
     ]);
 
     const mixed = [
-        service({
-            name: 'worker',
-            state: 'updating',
-            repository: 'worker',
-            currentDigest: 'sha256:new',
-            desiredDigest: 'sha256:new',
-        }),
+        worker({state: 'updating', currentDigest: 'sha256:new', desiredDigest: 'sha256:new'}),
         service({
             name: 'api',
             state: 'failed',

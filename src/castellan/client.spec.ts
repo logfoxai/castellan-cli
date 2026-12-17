@@ -73,6 +73,23 @@ test('CastellanClient posts forceCheck with bearer auth', async (assert) => {
 
 });
 
+const STATUS_BODY = {
+    paused: false,
+    services: [{
+        name: 'api',
+        registry: 'example.com',
+        repository: 'api-service',
+        tag: 'prime',
+        state: 'stable',
+        currentDigest: 'sha256:abc',
+        desiredDigest: 'sha256:abc',
+        rejectedDigests: [],
+        lastCheckAt: null,
+        lastError: null,
+        pollEnabled: true,
+    }],
+};
+
 test('CastellanClient status and history parse JSON', async (assert) => {
 
     const fetchImpl: typeof fetch = async (input) => {
@@ -81,22 +98,7 @@ test('CastellanClient status and history parse JSON', async (assert) => {
 
         if (url.endsWith('/status')) {
 
-            return new Response(JSON.stringify({
-                paused: false,
-                services: [{
-                    name: 'api',
-                    registry: 'example.com',
-                    repository: 'api-service',
-                    tag: 'prime',
-                    state: 'stable',
-                    currentDigest: 'sha256:abc',
-                    desiredDigest: 'sha256:abc',
-                    rejectedDigests: [],
-                    lastCheckAt: null,
-                    lastError: null,
-                    pollEnabled: true,
-                }],
-            }), {status: 200});
+            return new Response(JSON.stringify(STATUS_BODY), {status: 200});
 
         }
 
